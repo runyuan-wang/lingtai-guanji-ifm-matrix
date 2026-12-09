@@ -66,6 +66,7 @@ GJ.reportBuild = function (container, state) {
   var matrix = GJ.matrixBuildFromAnswers(a);
   matrix.story = story.crossModule;
   var guidance = GJ.guidanceBuild(a, matrix);
+  var adviceV2 = GJ.guidanceV2(a, guidance);
   var focusLabels = (a.focus || []).map(function (key) { return GJ.QUESTION_LABELS.focus[key]; }).filter(Boolean);
   var changeLabels = (a.changes || []).map(function (key) { return GJ.QUESTION_LABELS.changes[key]; }).filter(Boolean);
   var cards = [];
@@ -86,11 +87,14 @@ GJ.reportBuild = function (container, state) {
   if (!observe.length) observe.push('建议继续记录接下来几天的身体感受、生活节奏，以及让你觉得舒服的时刻。');
   var analysisHtml = '<div class="guidance-analysis">' + guidance.analysis.map(function (text) { return '<p>' + GJ.escape(text) + '</p>'; }).join('') + '</div>';
   matrix.nodeNotes = guidance.nodeNotes;
-  var lifestyleHtml = guidance.lifestyle.map(function (item) {
+  function adviceCard(item, className) {
     var actions = (item.actions || []).filter(Boolean);
     var actionHtml = actions.length ? '<ul class="report-list lifestyle-actions">' + actions.map(function (action) { return '<li>' + GJ.escape(action) + '</li>'; }).join('') + '</ul>' : '';
-    return '<section class="lifestyle-card" data-guidance="' + GJ.escape(item.key) + '"><h3>' + GJ.escape(item.title) + '</h3><p>' + GJ.escape(item.text) + '</p>' + actionHtml + '</section>';
-  }).join('');
+    return '<section class="' + className + '" data-guidance="' + GJ.escape(item.key) + '"><h3>' + GJ.escape(item.title) + '</h3><p>' + GJ.escape(item.text) + '</p>' + actionHtml + '</section>';
+  }
+  var lifestyleHtml = adviceV2.lifestyle.map(function (item) { return adviceCard(item, 'lifestyle-card'); }).join('');
+  var headlineAdvice = adviceV2.combo ? adviceCard(adviceV2.combo, 'guidance-v2-first') : '';
+  var contextAdvice = adviceV2.notes.map(function (item) { return adviceCard(item, 'guidance-v2-note'); }).join('');
   var freeText = (a.note || '').trim();
   var q10 = GJ.isAffirmativeMedication(a.medication) && a.medNotes && a.medNotes.trim() ? a.medNotes.trim() : '';
   var html = '<article id="report-paper" class="report-paper">' +
@@ -100,7 +104,7 @@ GJ.reportBuild = function (container, state) {
   html += reportSection('03', '最近的生活状态', '<div class="status-grid">' + (cards.length ? cards.join('') : '<p class="report-muted">这次还没有填写生活状态。</p>') + '</div>' + (q10 ? '<p class="report-secondary">药物或补充剂记录：' + GJ.escape(q10) + '</p>' : ''));
   html += reportSection('04', '身体观察地图', reportMatrix(matrix));
   html += reportSection('05', '这次可以怎样理解', analysisHtml);
-  html += reportSection('06', '五类生活方式建议', '<p>先从最贴近你目前生活的一小步开始，不需要一次全部做到。</p><div class="lifestyle-grid">' + lifestyleHtml + '</div>');
+  html += reportSection('06', '五类生活方式建议', '<p>先从最贴近你目前生活的一小步开始，不需要一次全部做到。</p><div class="lifestyle-grid">' + headlineAdvice + '<p class="guidance-v2-safety">' + GJ.escape(adviceV2.safety) + '</p>' + contextAdvice + lifestyleHtml + '</div><p class="report-secondary">' + GJ.escape(adviceV2.closing) + '</p>');
   html += reportSection('07', '建议继续观察什么', reportList(observe, '之后建议继续记录让你在意的变化。'));
   if (freeText) html += reportSection('08', '我还记录了', '<div class="free-note">' + GJ.escape(freeText).replace(/\n/g, '<br>') + '</div>');
   html += '<section class="report-share"><canvas id="report-qr" aria-label="项目首页二维码"></canvas><p>回到灵台 · 观己</p><small>' + GJ.escape(GJ.CONFIG.PROJECT_HOME_URL) + '</small></section>';

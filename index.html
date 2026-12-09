@@ -10,11 +10,8 @@
 <body>
   <main id="app" class="app-shell">
     <section id="welcome-view" class="welcome-view" aria-labelledby="welcome-title">
-      <div class="welcome-mark" aria-hidden="true">观</div>
-      <p class="eyebrow">灵台 · 观己</p>
-      <h1 id="welcome-title">花几分钟，整理一下最近的自己。</h1>
-      <div class="welcome-illustration" aria-hidden="true"><img src="./assets/illustrations/01_welcome_notebook.png" alt="" draggable="false" onerror="this.parentNode.hidden=true"></div>
-      <p class="welcome-lead">没有标准答案，只是把最近的身体与生活线索放在一起看看。</p>
+      <div class="welcome-cover" aria-hidden="true"><img src="./assets/question-backgrounds/00_cover.png" width="493" height="425" alt="" draggable="false" onerror="this.parentNode.hidden=true"></div>
+      <h1 id="welcome-title" class="sr-only">欢迎来到灵台·观己</h1>
       <button id="start-button" class="button button-primary button-large" type="button">开始观己</button>
       <button id="restart-button" class="restart-button" type="button" hidden>重新开始</button>
       <p class="privacy-note">本问卷及结果仅供参考，不构成医学诊断、治疗或用药建议。如需详细评估或个体化建议，请咨询医生或相关专业人士。<br>填写内容仅保存在当前浏览器中。</p>
@@ -44,7 +41,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">灵台 · 观己　|　只在此浏览器中保存</footer>
+  <footer class="site-footer">灵台 · 观己　|　只在此浏览器中保存<br>王润圆 · 灵台 一心</footer>
 
   <script src="./vendor/qrcode.js"></script>
   <script src="./vendor/html2canvas.min.js"></script>
@@ -52,6 +49,7 @@
   <script src="./js/matrix.js"></script>
   <script src="./js/timeline.js"></script>
   <script src="./js/guidance.js"></script>
+  <script src="./js/guidance-v2.js"></script>
   <script src="./js/story.js"></script>
   <script src="./js/report.js"></script>
   <script src="./js/app.js"></script>

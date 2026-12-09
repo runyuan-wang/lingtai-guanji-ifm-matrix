@@ -28,18 +28,16 @@ GJ.QUESTIONS = [
   { key: 'nickname', title: '这份观己报告怎么称呼你？', hint: '选填；不填写也可以直接生成报告。', input: 'nickname', multiple: false, auto: false }
 ];
 GJ.QUESTION_ILLUSTRATIONS = {
-  focus: '01_welcome_notebook.png',
-  duration: '02_duration_calendar.png',
-  changes: '03_changes_reflect.png',
-  sleep: '04_sleep_pillow.png',
-  energy: '05_energy_desk.png',
-  digestion: '06_digestion_abdomen.png',
-  food: '07_food_meal.png',
-  stress: '08_stress_reflect.png',
-  activity: '09_activity_stretch.png',
-  medication: '10_medication_bottle.png',
-  note: '05_energy_desk.png',
-  nickname: '01_welcome_notebook.png'
+  focus: { file: '01_focus.png', width: 262, height: 425 },
+  duration: { file: '02_duration.png', width: 256, height: 425 },
+  changes: { file: '03_changes.png', width: 250, height: 425 },
+  sleep: { file: '04_sleep.png', width: 235, height: 425 },
+  energy: { file: '05_energy.png', width: 251, height: 429 },
+  digestion: { file: '06_digestion.png', width: 245, height: 429 },
+  food: { file: '07_food.png', width: 249, height: 429 },
+  stress: { file: '08_stress.png', width: 246, height: 429 },
+  activity: { file: '09_activity.png', width: 258, height: 429 },
+  medication: { file: '10_medication.png', width: 241, height: 429 }
 };
 GJ.defaultAnswers = function () {
   return { focus: [], duration: '', changes: [], sleep: [], energy: '', digestion: [], food: '', stress: [], activity: '', medication: '', medNotes: '', note: '', nickname: '' };
@@ -182,10 +180,16 @@ function renderQuestion() {
   byId('progress-label').textContent = (index + 1) + ' / ' + GJ.QUESTIONS.length;
   byId('progress-bar').style.width = (((index + 1) / GJ.QUESTIONS.length) * 100) + '%';
   var stage = byId('question-stage');
-  var html = '<p class="question-count">第 ' + (index + 1) + ' 题</p>';
   var illustration = GJ.QUESTION_ILLUSTRATIONS[question.key];
-  if (illustration) html += '<div class="question-illustration" aria-hidden="true"><img src="./assets/illustrations/' + GJ.escape(illustration) + '" alt="" draggable="false" onerror="this.parentNode.hidden=true"></div>';
-  html += '<h1 class="question-title">' + GJ.escape(question.title) + '</h1><p class="question-hint">' + GJ.escape(question.hint || '') + '</p>';
+  var titleInImage = ['sleep', 'energy', 'food', 'stress', 'activity', 'medication'].indexOf(question.key) >= 0;
+  var html = '';
+  if (illustration) html += '<div class="question-art" aria-hidden="true"><img src="./assets/question-backgrounds/' +
+    GJ.escape(illustration.file) + '" width="' + illustration.width + '" height="' + illustration.height +
+    '" alt="" draggable="false"></div>';
+  html += '<div class="question-card' + (!illustration ? ' without-art' : '') + '">';
+  if (!illustration) html += '<p class="question-count">第 ' + (index + 1) + ' 题</p>';
+  html += '<h1 class="question-title' + (titleInImage ? ' title-in-image' : '') + '">' + GJ.escape(question.title) +
+    '</h1><p class="question-hint">' + GJ.escape(question.hint || '') + '</p>';
   if (question.options) {
     html += '<div class="option-list" role="group" aria-label="' + GJ.escape(question.title) + '">';
     question.options.forEach(function (option) {
@@ -199,8 +203,16 @@ function renderQuestion() {
   } else {
     html += '<label class="long-input nickname-input"><span class="sr-only">昵称</span><input id="nickname" type="text" maxlength="40" placeholder="例如：圆酱"><span class="input-caption">选填</span></label>';
   }
-  html += '<p id="question-feedback" class="question-feedback" role="status"></p>';
+  html += '<p id="question-feedback" class="question-feedback" role="status"></p></div>';
   stage.innerHTML = html;
+  var art = stage.querySelector('.question-art img');
+  if (art) {
+    function supportArt() { if (art.naturalWidth) art.parentNode.classList.add('art-ready'); }
+    function fallbackArt() { art.parentNode.hidden = true; }
+    art.addEventListener('load', supportArt);
+    art.addEventListener('error', fallbackArt);
+    if (art.complete) { if (art.naturalWidth) supportArt(); else fallbackArt(); }
+  }
   if (question.input === 'textarea') byId('free-note').value = GJ.state.answers.note || '';
   if (question.input === 'nickname') byId('nickname').value = GJ.state.answers.nickname || '';
   Array.prototype.forEach.call(stage.querySelectorAll('.option-card'), function (button) {

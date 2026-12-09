@@ -180,3 +180,20 @@ textarea:focus, input:focus { border-color: #d49a88; box-shadow: 0 0 0 3px rgba(
   .option-list { gap: 7px; }
   .option-card { min-height: 48px; padding: 9px 12px; }
 }
+
+/* The original PNGs are composed above, not inside or behind, the answer card. */
+.welcome-view { min-height: auto; padding: 24px 0 32px; }
+.welcome-cover { width: min(100%, 530px); margin: 0 auto 8px; border-radius: 22px; overflow: hidden; background: #fff2ef; }
+.welcome-cover img, .question-art img { display: block; width: 100%; height: auto; }
+.welcome-cover[hidden] + #welcome-title { position: static; width: auto; height: auto; clip: auto; white-space: normal; }
+.question-stage { display: flex; min-height: 0; flex-direction: column; align-items: center; padding: 13px 0; }
+.question-art { width: min(100%, 410px); border-radius: 22px 22px 0 0; overflow: hidden; background: #fceeea; }
+.question-card { width: min(100%, 570px); padding: 17px clamp(12px, 4vw, 25px) 8px; border: 1px solid #f0dcd6; border-radius: 21px; background: linear-gradient(175deg, #fff8f6, #fffdfa 75%); }
+.question-art.art-ready + .question-card { margin-top: -2px; position: relative; }
+.question-card.without-art { padding-top: 24px; background: linear-gradient(160deg, #fff1ef, #fffdfa 70%); }
+.question-card .question-title { font-size: clamp(20px, 6vw, 29px); word-break: normal; }
+.question-art.art-ready + .question-card .title-in-image { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.guidance-v2-first { border: 1px solid #ead5cc; border-radius: 15px; padding: 14px; margin: 8px 0 12px; background: #fff1ed; }
+.guidance-v2-first h3, .guidance-v2-note h3 { margin: 0 0 6px; color: #745043; font-size: 16px; }
+.guidance-v2-note { margin: 6px 0 12px; }
+.guidance-v2-safety { margin: 10px 0 0; padding: 9px 11px; border-left: 2px solid #b57b70; color: #694942; background: #fff8f5; font-size: 13px; }
