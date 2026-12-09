@@ -23,7 +23,7 @@ GJ.QUESTIONS = [
   { key: 'food', title: '最近吃饭大概是什么状态？', hint: '这里没有好坏评价，只记录最近的样子。', multiple: false, auto: true, options: [['regular','比较规律'],['irregular','经常不按时吃'],['outside','外卖 / 外食比较多'],['low','食欲下降'],['much','容易吃很多'],['changed','最近饮食变化比较大'],['same','没有特别变化']] },
   { key: 'stress', title: '最近压力和情绪怎么样？', hint: '这只是自我观察，不需要给自己下结论。', multiple: true, auto: false, options: [['relaxed','比较放松'],['little','有一点压力'],['clear','压力比较明显'],['anxious','容易焦虑 / 紧张'],['low','情绪低落'],['event','最近发生了一些重要的事'],['skip','不太想回答']] },
   { key: 'activity', title: '最近活动和运动大概怎样？', hint: '选择最贴近最近生活的描述。', multiple: false, auto: true, options: [['regular','活动比较规律'],['sometimes','偶尔运动'],['little','很少运动'],['less','最近明显减少'],['more','最近明显增加'],['body','身体原因暂时活动较少']] },
-  { key: 'medication', title: '最近有没有正在使用的药物或补充剂？', hint: '不需要填写剂量；这一题也可以选择不确定。', multiple: false, auto: false, options: [['none','没有'],['medicine','有药物'],['supplement','有营养补充剂'],['both','都有'],['unsure','不确定 / 不想填写']], note: true },
+  { key: 'medication', title: '最近有没有正在使用的药物或补充剂？', hint: '可多选，选完点下一题。不需要填写剂量，也可以选择不确定。', multiple: true, auto: false, options: [['none','没有'],['medicine','有药物'],['supplement','有营养补充剂'],['unsure','不确定 / 不想填写']], note: true },
   { key: 'note', title: '还有什么是你觉得可能有关，想一起记下来的吗？', hint: '完全选填。可以写生活变化、身体感受，或最近特别在意的事情。', input: 'textarea', multiple: false, auto: false },
   { key: 'nickname', title: '这份观己报告怎么称呼你？', hint: '选填；不填写也可以直接生成报告。', input: 'nickname', multiple: false, auto: false }
 ];
@@ -40,7 +40,7 @@ GJ.QUESTION_ILLUSTRATIONS = {
   medication: { file: '10_medication.png', width: 241, height: 429 }
 };
 GJ.defaultAnswers = function () {
-  return { focus: [], duration: '', changes: [], sleep: [], energy: '', digestion: [], food: '', stress: [], activity: '', medication: '', medNotes: '', note: '', nickname: '' };
+  return { focus: [], duration: '', changes: [], sleep: [], energy: '', digestion: [], food: '', stress: [], activity: '', medication: [], medNotes: '', note: '', nickname: '' };
 };
 GJ.selectedText = function (value, labels) {
   var values = Array.isArray(value) ? value : (value ? [value] : []);
@@ -52,15 +52,20 @@ GJ.MUTUALLY_EXCLUSIVE = {
   changes: { none: ['pressure', 'routine', 'diet', 'sick', 'medicine', 'move', 'event', 'exercise', 'other'] },
   sleep: { good: ['sometimes', 'often', 'fall', 'wake', 'tired'], sometimes: ['often'] },
   digestion: { normal: ['bloating', 'reflux', 'diarrhea', 'constipation', 'irregular', 'food', 'other'] },
-  stress: { relaxed: ['little', 'clear', 'anxious', 'low'], skip: ['relaxed', 'little', 'clear', 'anxious', 'low', 'event'] }
+  stress: { relaxed: ['little', 'clear', 'anxious', 'low'], skip: ['relaxed', 'little', 'clear', 'anxious', 'low', 'event'] },
+  medication: { none: ['medicine', 'supplement', 'unsure'], unsure: ['medicine', 'supplement', 'none'] }
 };
 GJ.isAffirmativeMedication = function (value) {
-  return value === 'medicine' || value === 'supplement' || value === 'both';
+  var values = Array.isArray(value) ? value : [value];
+  return values.some(function (item) { return item === 'medicine' || item === 'supplement' || item === 'both'; });
 };
 GJ.normalizeMultiAnswer = function (key, value) {
   var input = Array.isArray(value) ? value : [];
+  if (key === 'medication' && typeof value === 'string') {
+    input = value === 'both' ? ['medicine', 'supplement'] : [value];
+  }
   var question = GJ.QUESTIONS.filter(function (item) { return item.key === key; })[0];
-  var allowed = {};
+  var allowed = Object.create(null);
   if (question && question.options) question.options.forEach(function (option) { allowed[option[0]] = true; });
   var result = [];
   input.forEach(function (item) {
@@ -166,7 +171,6 @@ function optionSelected(question, value) {
     GJ.state.answers[question.key] = GJ.normalizeMultiAnswer(question.key, list);
   } else {
     GJ.state.answers[question.key] = value;
-    if (question.key === 'medication' && !GJ.isAffirmativeMedication(value)) GJ.state.answers.medNotes = '';
   }
   GJ.state.answers = GJ.normalizeAnswers(GJ.state.answers);
   saveAndKeep(); renderQuestion();
