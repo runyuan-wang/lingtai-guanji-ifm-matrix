@@ -29,3 +29,7 @@
 ## 依赖
 
 保留项目内随附的 `vendor/html2canvas.min.js` 与 `vendor/qrcode.js`，没有新增第三方依赖或远程资源。
+
+## 许可 / License
+
+Original content that the author has rights to license is available under **MIT + NO CLAUDE (MITNC-1.0)** ([LICENSE](LICENSE), `LicenseRef-MITNC-1.0`). This is a source-available license, not OSI-approved open source. Third-party materials, separately licensed components, and rights already granted under earlier versions retain their existing terms. 详细保留文件和第三方许可见 [LICENSE-SCOPE.md](LICENSE-SCOPE.md)。
